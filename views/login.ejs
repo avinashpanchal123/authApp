@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(10, 18, 34, 0.85);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.2), transparent 32%),
+        linear-gradient(135deg, #040913, var(--bg));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(100%, 460px);
+      padding: 32px;
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+    }
+    h1 { margin: 0 0 10px; }
+    p { color: var(--muted); margin-top: 0; }
+    label { display: block; margin: 18px 0 8px; font-size: .95rem; }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--panel-border);
+      background: rgba(2, 6, 23, 0.5);
+      color: var(--text);
+      outline: none;
+    }
+    button, a.btn {
+      width: 100%;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    button { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; }
+    a.btn { color: var(--text); border: 1px solid var(--panel-border); }
+    .message { margin-top: 14px; min-height: 1.25rem; color: var(--muted); }
+    .message.error { color: var(--danger); }
+    .row { display: grid; gap: 14px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <p>Use your email or username. The JWT will be stored in an HttpOnly cookie.</p>
+    <form id="loginForm" class="row">
+      <div>
+        <label for="identifier">Email or username</label>
+        <input id="identifier" name="identifier" autocomplete="username" required />
+      </div>
+      <div>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button type="submit">Sign in</button>
+      <a class="btn" href="/signup">Create account</a>
+    </form>
+    <div id="message" class="message"></div>
+  </main>
+  <script>
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = 'Signing in...';
+      message.classList.remove('error');
+
+      const identifier = document.getElementById('identifier').value.trim();
+      const password = document.getElementById('password').value;
+      const payload = identifier.includes('@')
+        ? { email: identifier, password }
+        : { username: identifier, password };
+
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        message.textContent = data.message || 'Login failed';
+        message.classList.add('error');
+        return;
+      }
+
+      window.location.href = '/dashboard';
+    });
+  </script>
+</body>
+</html>
